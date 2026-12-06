@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Camino Real Polanco — Registro de huésped</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Jost:wght@300;400;500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --carbon: #101418;
+        --carbon-2: #171c22;
+        --carbon-3: #1f262e;
+        --marfil: #f5f1e8;
+        --marfil-dim: #cfc8b8;
+        --dorado: #c9a227;
+        --dorado-suave: #e3c766;
+        --linea: rgba(201, 162, 39, 0.35);
+        --error: #e08a7a;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--carbon);
+        color: var(--marfil);
+        font-family: "Jost", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button, [role="button"], select, summary,
+      input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+
+      .app {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        max-width: 880px;
+        margin: 0 auto;
+        padding: clamp(16px, 3vw, 32px);
+      }
+
+      /* ---------- Encabezado de marca ---------- */
+      .marca {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--linea);
+      }
+      .marca .nombre {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(1.25rem, 3.4vw, 1.7rem);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        margin: 0;
+      }
+      .marca .nombre span { color: var(--dorado); }
+      .marca .sub {
+        margin: 2px 0 0;
+        font-size: 0.78rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--marfil-dim);
+      }
+      .badge-ejemplo {
+        flex: none;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--carbon);
+        background: var(--dorado);
+        padding: 8px 12px;
+        border-radius: 3px;
+      }
+
+      main { flex: 1; display: flex; flex-direction: column; }
+      .paso { flex: 1; display: none; flex-direction: column; }
+      .paso.activo { display: flex; }
+
+      /* ---------- Paso 1: reposo / QR ---------- */
+      .reposo {
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 8px;
+        padding: 32px 0;
+      }
+      .reposo h2 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 500;
+        font-size: clamp(1.6rem, 4.5vw, 2.3rem);
+        margin: 0 0 4px;
+      }
+      .reposo p {
+        margin: 0;
+        color: var(--marfil-dim);
+        font-size: clamp(1rem, 2.6vw, 1.15rem);
+        font-weight: 300;
+        max-width: 34ch;
+      }
+      .qr-marco {
+        margin: 28px 0 20px;
+        background: var(--marfil);
+        padding: 18px;
+        border-radius: 6px;
+        border: 1px solid var(--dorado);
+        box-shadow: 0 0 0 6px rgba(201, 162, 39, 0.12), 0 24px 60px rgba(0, 0, 0, 0.5);
+        cursor: pointer;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+      }
+      .qr-marco:hover, .qr-marco:focus-visible {
+        transform: translateY(-2px);
+        box-shadow: 0 0 0 8px rgba(201, 162, 39, 0.2), 0 28px 64px rgba(0, 0, 0, 0.55);
+        outline: none;
+      }
+      .qr-marco svg { display: block; width: min(62vw, 300px); height: auto; }
+      .qr-pista {
+        font-size: 0.85rem;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--dorado-suave);
+      }
+      .sin-filas {
+        margin-top: 26px;
+        font-size: 0.95rem;
+        color: var(--marfil-dim);
+        font-weight: 300;
+      }
+      .sin-filas strong { color: var(--marfil); font-weight: 500; }
+
+      /* ---------- Encabezados de paso ---------- */
+      .paso-head { margin: 26px 0 6px; }
+      .paso-head .num {
+        font-size: 0.78rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--dorado);
+      }
+      .paso-head h2 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 600;
+        font-size: clamp(1.5rem, 4vw, 2rem);
+        margin: 6px 0 4px;
+      }
+      .paso-head p { margin: 0; color: var(--marfil-dim); font-weight: 300; }
+
+      /* ---------- Paso 2: mapa de habitaciones ---------- */
+      .leyenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        margin: 18px 0 14px;
+        font-size: 0.9rem;
+        color: var(--marfil-dim);
+      }
+      .leyenda .item { display: inline-flex; align-items: center; gap: 8px; }
+      .swatch { width: 18px; height: 18px; border-radius: 4px; flex: none; }
+      .swatch.libre { background: var(--carbon-3); border: 1px solid var(--dorado); }
+      .swatch.ocupada { background: #2c2320; border: 1px solid #57453d; }
+      .swatch.elegida { background: var(--dorado); border: 1px solid var(--dorado); }
+
+      .pasillo {
+        text-align: center;
+        font-size: 0.75rem;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        color: var(--marfil-dim);
+        border: 1px dashed rgba(245, 241, 232, 0.25);
+        border-radius: 4px;
+        padding: 10px;
+        margin-bottom: 18px;
+      }
+      .mapa {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+      @media (max-width: 560px) {
+        .mapa { grid-template-columns: repeat(3, 1fr); }
+      }
+      .hab {
+        appearance: none;
+        font: inherit;
+        background: var(--carbon-2);
+        border: 1px solid var(--linea);
+        border-radius: 6px;
+        color: var(--marfil);
+        padding: 16px 8px 12px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+      }
+      .hab .puerta {
+        width: 26px; height: 36px;
+        border: 1.5px solid var(--dorado);
+        border-bottom: none;
+        border-radius: 13px 13px 0 0;
+        position: relative;
+      }
+      .hab .puerta::after {
+        content: "";
+        position: absolute;
+        right: 4px; top: 55%;
+        width: 4px; height: 4px;
+        border-radius: 50%;
+        background: var(--dorado);
+      }
+      .hab .numero { font-size: 1.3rem; font-weight: 600; letter-spacing: 0.06em; line-height: 1; }
+      .hab .estado { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dorado-suave); }
+      .hab:hover:not(:disabled), .hab:focus-visible:not(:disabled) {
+        border-color: var(--dorado);
+        transform: translateY(-2px);
+        outline: none;
+      }
+      .hab.elegida {
+        background: var(--dorado);
+        border-color: var(--dorado);
+        color: var(--carbon);
+      }
+      .hab.elegida .puerta { border-color: var(--carbon); }
+      .hab.elegida .puerta::after { background: var(--carbon); }
+      .hab.elegida .estado { color: var(--carbon); }
+      .hab:disabled {
+        background: #221d1a;
+        border-color: #453832;
+        color: #8d7f72;
+        cursor: not-allowed;
+      }
+      .hab:disabled .puerta { border-color: #57453d; }
+      .hab:disabled .puerta::after { background: #57453d; }
+      .hab:disabled .estado { color: #8d7f72; }
+
+      .seleccion-info {
+        min-height: 1.5em;
+        margin: 18px 0 0;
+        color: var(--marfil-dim);
+        font-weight: 300;
+      }
+      .seleccion-info strong { color: var(--dorado-suave); font-weight: 500; }
+
+      /* ---------- Botones de acción ---------- */
+      .acciones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: auto;
+        padding-top: 26px;
+      }
+      .btn {
+        appearance: none;
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        border-radius: 4px;
+        padding: 13px 26px;
+        cursor: pointer;
+        border: 1px solid var(--dorado);
+        transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+      }
+      .btn-primario { background: var(--dorado); color: var(--carbon); flex: 1 1 220px; }
+      .btn-primario:hover:not(:disabled), .btn-primario:focus-visible:not(:disabled) { background: var(--dorado-suave); outline: none; }
+      .btn-primario:disabled { opacity: 0.35; cursor: not-allowed; }
+      .btn-secundario { background: transparent; color: var(--marfil); border-color: rgba(245, 241, 232, 0.4); }
+      .btn-secundario:hover, .btn-secundario:focus-visible { border-color: var(--marfil); outline: none; }
+
+      /* ---------- Paso 3: formulario ---------- */
+      form { display: flex; flex-direction: column; flex: 1; }
+      .campo { margin-top: 20px; }
+      .campo label {
+        display: block;
+        font-size: 0.82rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--marfil-dim);
+        margin-bottom: 8px;
+      }
+      .campo input {
+        width: 100%;
+        font: inherit;
+        font-size: 1.1rem;
+        color: var(--marfil);
+        background: var(--carbon-2);
+        border: 1px solid rgba(245, 241, 232, 0.25);
+        border-radius: 4px;
+        padding: 12px 14px;
+      }
+      .campo input:focus { border-color: var(--dorado); outline: 2px solid rgba(201, 162, 39, 0.35); outline-offset: 1px; }
+      .campo input[aria-invalid="true"] { border-color: var(--error); }
+      .campo .ayuda { margin: 6px 0 0; font-size: 0.85rem; color: var(--marfil-dim); font-weight: 300; }
+      .campo .mensaje-error { margin: 6px 0 0; font-size: 0.9rem; color: var(--error); display: none; }
+      .campo.con-error .mensaje-error { display: block; }
+      .resumen-hab {
+        margin-top: 24px;
+        border: 1px solid var(--linea);
+        border-radius: 6px;
+        padding: 14px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        background: var(--carbon-2);
+      }
+      .resumen-hab .et { font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--marfil-dim); }
+      .resumen-hab .val { font-family: "Playfair Display", Georgia, serif; font-size: 1.4rem; color: var(--dorado-suave); }
+      .dias-control { display: flex; align-items: stretch; gap: 10px; }
+      .dias-control button {
+        appearance: none;
+        font: inherit;
+        font-size: 1.4rem;
+        width: 52px;
+        background: var(--carbon-2);
+        color: var(--dorado-suave);
+        border: 1px solid rgba(245, 241, 232, 0.25);
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .dias-control button:hover, .dias-control button:focus-visible { border-color: var(--dorado); outline: none; }
+      .dias-control input { text-align: center; }
+
+      /* ---------- Paso 4: pase ---------- */
+      .pase-wrap { align-items: center; padding: 28px 0 8px; }
+      .pase-ok {
+        font-size: 0.82rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--dorado);
+        margin: 0 0 6px;
+      }
+      .pase-wrap h2 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 600;
+        font-size: clamp(1.6rem, 4.5vw, 2.2rem);
+        margin: 0 0 22px;
+        text-align: center;
+      }
+      .pase {
+        width: 100%;
+        max-width: 520px;
+        background: var(--marfil);
+        color: var(--carbon);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      }
+      .pase-top {
+        background: var(--carbon-2);
+        color: var(--marfil);
+        padding: 18px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .pase-top .hotel {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 1.15rem;
+        letter-spacing: 0.03em;
+      }
+      .pase-top .hotel span { color: var(--dorado); }
+      .pase-top .tipo {
+        font-size: 0.7rem;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: var(--dorado-suave);
+        text-align: right;
+      }
+      .pase-cuerpo { padding: 22px 24px 8px; }
+      .pase-nombre {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 1.7rem;
+        font-weight: 600;
+        margin: 0 0 2px;
+        overflow-wrap: anywhere;
+      }
+      .pase-hab { margin: 0 0 18px; color: #5a5344; font-size: 1rem; }
+      .pase-hab strong { color: var(--carbon); }
+      .pase-datos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 20px;
+        margin: 0 0 20px;
+      }
+      @media (max-width: 480px) { .pase-datos { grid-template-columns: 1fr; } }
+      .pase-datos dt {
+        font-size: 0.7rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #7a7261;
+        margin: 0 0 3px;
+      }
+      .pase-datos dd { margin: 0; font-size: 1.02rem; overflow-wrap: anywhere; }
+      .pase-corte {
+        border-top: 2px dashed #c9c2ae;
+        margin: 4px 24px 0;
+        position: relative;
+      }
+      .pase-corte::before, .pase-corte::after {
+        content: "";
+        position: absolute;
+        top: -11px;
+        width: 22px; height: 22px;
+        border-radius: 50%;
+        background: var(--carbon);
+      }
+      .pase-corte::before { left: -35px; }
+      .pase-corte::after { right: -35px; }
+      .pase-pie {
+        padding: 16px 24px 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      .pase-pie .folio-et {
+        font-size: 0.7rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #7a7261;
+      }
+      .pase-pie .folio { font-size: 1.3rem; font-weight: 600; letter-spacing: 0.08em; white-space: nowrap; }
+      .barcode { display: flex; align-items: flex-end; gap: 2px; height: 40px; }
+      .barcode i { display: block; background: var(--carbon); height: 100%; }
+      .pase-nota {
+        margin: 20px 0 0;
+        color: var(--marfil-dim);
+        font-weight: 300;
+        text-align: center;
+        max-width: 46ch;
+      }
+
+      /* ---------- Guardar en Google Wallet ---------- */
+      .wallet-zona {
+        width: 100%;
+        max-width: 520px;
+        margin-top: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .btn-wallet {
+        appearance: none;
+        font-family: "Roboto", "Jost", system-ui, sans-serif;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 24px;
+        background: #000000;
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 999px;
+        font-size: 1rem;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .btn-wallet svg { width: 20px; height: 20px; flex: none; display: block; }
+      .btn-wallet:hover, .btn-wallet:focus-visible { background: #1f1f1f; border-color: rgba(255, 255, 255, 0.5); outline: none; }
+      .wallet-panel {
+        background: var(--carbon-2);
+        border: 1px solid var(--linea);
+        border-radius: 8px;
+        padding: 18px;
+        text-align: left;
+      }
+      .wallet-panel h3 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 600;
+        font-size: 1.15rem;
+        margin: 0 0 6px;
+      }
+      .wallet-panel p { margin: 0 0 12px; color: var(--marfil-dim); font-weight: 300; font-size: 0.95rem; }
+      .wallet-panel p:last-child { margin-bottom: 0; }
+      .wallet-panel pre {
+        margin: 0 0 12px;
+        background: #0a0d10;
+        border: 1px solid rgba(245, 241, 232, 0.16);
+        border-radius: 6px;
+        padding: 14px;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.76rem;
+        line-height: 1.55;
+        color: var(--marfil);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .wallet-panel .wallet-aviso { color: var(--dorado-suave); font-weight: 400; }
+
+      /* ---------- Notificación estilo Google Wallet ---------- */
+      .notif {
+        position: fixed;
+        top: max(10px, env(safe-area-inset-top));
+        left: 12px;
+        right: 12px;
+        max-width: 520px;
+        margin: 0 auto;
+        z-index: 60;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        background: #232a31;
+        color: var(--marfil);
+        border: 1px solid rgba(245, 241, 232, 0.16);
+        border-radius: 16px;
+        padding: 14px 16px;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+        transform: translateY(-160%);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s ease;
+        cursor: pointer;
+        text-align: left;
+      }
+      .notif.visible { transform: translateY(0); opacity: 1; pointer-events: auto; }
+      .notif-icono {
+        flex: none;
+        width: 40px; height: 40px;
+        border-radius: 10px;
+        background: var(--dorado);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .notif-icono svg { width: 24px; height: 24px; display: block; }
+      .notif-texto { flex: 1; min-width: 0; }
+      .notif-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--marfil-dim);
+      }
+      .notif-titulo { margin: 3px 0 1px; font-size: 1rem; font-weight: 600; }
+      .notif-cuerpo { margin: 0; font-size: 0.92rem; font-weight: 300; color: var(--marfil); }
+      @media (prefers-reduced-motion: reduce) {
+        .notif { transition: opacity 0.2s ease; transform: none; }
+      }
+
+      footer {
+        margin-top: 28px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(245, 241, 232, 0.12);
+        font-size: 0.8rem;
+        color: #8b939c;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Notificación estilo Google Wallet -->
+    <div class="notif" id="notif-wallet" role="status" aria-live="polite" aria-label="Notificación de Google Wallet">
+      <div class="notif-icono" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="#101418"/><rect x="2.5" y="8.4" width="19" height="2.2" fill="#c9a227"/><circle cx="17.4" cy="14.8" r="1.6" fill="#f5f1e8"/></svg>
+      </div>
+      <div class="notif-texto">
+        <div class="notif-top"><span>Google Wallet</span><span>ahora</span></div>
+        <p class="notif-titulo">Camino Real Polanco</p>
+        <p class="notif-cuerpo">Tu pase de huésped está listo</p>
+      </div>
+    </div>
+
+    <div class="app">
+      <header class="marca">
+        <div>
+          <h1 class="nombre">Camino Real <span>Polanco</span></h1>
+          <p class="sub">Registro de huésped</p>
+        </div>
+        <span class="badge-ejemplo">Datos de ejemplo</span>
+      </header>
+
+      <main>
+        <!-- PASO 1 · Reposo: solo el código QR -->
+        <section class="paso reposo activo" id="paso-qr" aria-labelledby="titulo-qr">
+          <h2 id="titulo-qr" tabindex="-1">Bienvenido</h2>
+          <p>Escanee el código con su teléfono para registrarse y obtener su pase, sin hacer fila en recepción.</p>
+          <div class="qr-marco" id="qr" role="button" tabindex="0" aria-label="Código QR de registro. En la demo, tóquelo para continuar."></div>
+          <div class="qr-pista">Escanee para registrarse</div>
+          <p class="sin-filas">Su registro genera su <strong>pase de acceso</strong> al instante.</p>
+        </section>
+
+        <!-- PASO 2 · Mapa de habitaciones -->
+        <section class="paso" id="paso-mapa" aria-labelledby="titulo-mapa">
+          <div class="paso-head">
+            <span class="num">Paso 1 de 2</span>
+            <h2 id="titulo-mapa" tabindex="-1">Elija su habitación</h2>
+            <p>Piso 5 · Toque una habitación libre, como en el cine.</p>
+          </div>
+          <div class="leyenda" aria-hidden="true">
+            <span class="item"><span class="swatch libre"></span> Libre</span>
+            <span class="item"><span class="swatch ocupada"></span> Ocupada</span>
+            <span class="item"><span class="swatch elegida"></span> Su selección</span>
+          </div>
+          <div class="pasillo">Pasillo · Piso 5</div>
+          <div class="mapa" id="mapa" role="group" aria-label="Habitaciones del piso 5, de la 501 a la 512"></div>
+          <p class="seleccion-info" id="seleccion-info">Aún no elige habitación.</p>
+          <div class="acciones">
+            <button type="button" class="btn btn-secundario" id="btn-mapa-volver">Volver</button>
+            <button type="button" class="btn btn-primario" id="btn-mapa-continuar" disabled>Continuar con esta habitación</button>
+          </div>
+        </section>
+
+        <!-- PASO 3 · Datos del huésped -->
+        <section class="paso" id="paso-datos" aria-labelledby="titulo-datos">
+          <div class="paso-head">
+            <span class="num">Paso 2 de 2</span>
+            <h2 id="titulo-datos" tabindex="-1">Sus datos</h2>
+            <p>Con estos datos se genera su pase de acceso.</p>
+          </div>
+          <div class="resumen-hab">
+            <span class="et">Habitación elegida</span>
+            <span class="val" id="resumen-hab-num">—</span>
+          </div>
+          <form id="form-registro" novalidate>
+            <div class="campo" id="campo-nombre">
+              <label for="in-nombre">Nombre completo</label>
+              <input id="in-nombre" name="nombre" type="text" autocomplete="name" placeholder="Ej. Mariana López" />
+              <p class="mensaje-error">Escriba su nombre completo.</p>
+            </div>
+            <div class="campo" id="campo-correo">
+              <label for="in-correo">Correo electrónico</label>
+              <input id="in-correo" name="correo" type="email" autocomplete="email" placeholder="Ej. mariana@correo.com" />
+              <p class="mensaje-error">Escriba un correo válido, con @ y dominio.</p>
+            </div>
+            <div class="campo" id="campo-telefono">
+              <label for="in-telefono">Número de teléfono</label>
+              <input id="in-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ej. 55 1234 5678" />
+              <p class="mensaje-error">Escriba un teléfono de al menos 8 dígitos.</p>
+            </div>
+            <div class="campo" id="campo-dias">
+              <label for="in-dias">¿Cuántos días se hospeda?</label>
+              <div class="dias-control">
+                <button type="button" id="dias-menos" aria-label="Un día menos">−</button>
+                <input id="in-dias" name="dias" type="number" min="1" max="30" value="2" inputmode="numeric" />
+                <button type="button" id="dias-mas" aria-label="Un día más">+</button>
+              </div>
+              <p class="ayuda">Entre 1 y 30 días.</p>
+              <p class="mensaje-error">Indique entre 1 y 30 días.</p>
+            </div>
+            <div class="acciones">
+              <button type="button" class="btn btn-secundario" id="btn-datos-volver">Cambiar habitación</button>
+              <button type="submit" class="btn btn-primario">Confirmar y generar mi pase</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- PASO 4 · Pase -->
+        <section class="paso pase-wrap" id="paso-pase" aria-labelledby="titulo-pase">
+          <p class="pase-ok">Registro completo</p>
+          <h2 id="titulo-pase" tabindex="-1">Este es su pase</h2>
+          <div class="pase">
+            <div class="pase-top">
+              <div class="hotel">Camino Real <span>Polanco</span></div>
+              <div class="tipo">Pase de<br />huésped</div>
+            </div>
+            <div class="pase-cuerpo">
+              <p class="pase-nombre" id="p-nombre">—</p>
+              <p class="pase-hab">Habitación <strong id="p-hab">—</strong> · Piso 5</p>
+              <dl class="pase-datos">
+                <div>
+                  <dt>Correo</dt>
+                  <dd id="p-correo">—</dd>
+                </div>
+                <div>
+                  <dt>Teléfono</dt>
+                  <dd id="p-telefono">—</dd>
+                </div>
+                <div>
+                  <dt>Días de hospedaje</dt>
+                  <dd id="p-dias">—</dd>
+                </div>
+                <div>
+                  <dt>Salida</dt>
+                  <dd id="p-salida">—</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="pase-corte"></div>
+            <div class="pase-pie">
+              <div>
+                <div class="folio-et">Folio</div>
+                <div class="folio" id="p-folio">—</div>
+              </div>
+              <div class="barcode" id="barcode" aria-hidden="true"></div>
+            </div>
+          </div>
+          <p class="pase-nota">Muestre este pase en recepción para recibir su llave. Su habitación ya quedó apartada a su nombre.</p>
+          <div class="wallet-zona">
+            <button type="button" class="btn-wallet" id="btn-wallet" aria-expanded="false" aria-controls="wallet-panel">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+              Guardar en Google Wallet
+            </button>
+            <div class="wallet-panel" id="wallet-panel" hidden>
+              <h3>Datos del pase para Google Wallet</h3>
+              <p>Su pase está listo para guardarse como pase genérico de Google Wallet. Estos son los datos que se enviarían:</p>
+              <pre id="wallet-json" aria-label="Datos del pase en formato JSON"></pre>
+              <p class="wallet-aviso">El guardado real se activa cuando el firmador esté en vivo. En esta demo el pase todavía no se guarda en su cuenta de Google Wallet.</p>
+            </div>
+          </div>
+          <div class="acciones" style="width:100%; max-width:520px;">
+            <button type="button" class="btn btn-primario" id="btn-terminar">Terminar</button>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span>Camino Real Polanco · Tableta de registro de huéspedes</span>
+        <span>Demo · Datos de ejemplo</span>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Código QR decorativo (SVG generado, determinista) ---------- */
+        (function dibujarQR() {
+          var N = 25, celda = 12, total = N * celda;
+          var semilla = 20261206;
+          function rnd() {
+            semilla = (semilla * 1103515245 + 12345) % 2147483648;
+            return semilla / 2147483648;
+          }
+          var modulos = [];
+          for (var y = 0; y < N; y++) {
+            modulos.push([]);
+            for (var x = 0; x < N; x++) modulos[y].push(rnd() > 0.52);
+          }
+          function buscador(cx, cy) {
+            for (var dy = -1; dy < 8; dy++) {
+              for (var dx = -1; dx < 8; dx++) {
+                var px = cx + dx, py = cy + dy;
+                if (px < 0 || py < 0 || px >= N || py >= N) continue;
+                if (dx === -1 || dy === -1 || dx === 7 || dy === 7) { modulos[py][px] = false; continue; }
+                var borde = dx === 0 || dy === 0 || dx === 6 || dy === 6;
+                var centro = dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4;
+                modulos[py][px] = borde || centro;
+              }
+            }
+          }
+          buscador(0, 0); buscador(N - 7, 0); buscador(0, N - 7);
+          var rects = "";
+          for (var j = 0; j < N; j++) {
+            for (var i = 0; i < N; i++) {
+              if (modulos[j][i]) {
+                rects += '<rect x="' + i * celda + '" y="' + j * celda + '" width="' + celda + '" height="' + celda + '"/>';
+              }
+            }
+          }
+          document.getElementById("qr").innerHTML =
+            '<svg viewBox="0 0 ' + total + " " + total + '" role="img" aria-label="Código QR de registro" fill="#101418">' + rects + "</svg>";
+        })();
+
+        /* ---------- Estado de la demo ---------- */
+        var habitaciones = [];
+        var ocupadasIniciales = { 502: true, 504: true, 507: true, 509: true, 511: true };
+        for (var n = 501; n <= 512; n++) {
+          habitaciones.push({ numero: n, ocupada: !!ocupadasIniciales[n] });
+        }
+        var seleccion = null;
+        var contadorFolios = 0;
+        var paseActual = null;
+
+        var pasos = {
+          qr: document.getElementById("paso-qr"),
+          mapa: document.getElementById("paso-mapa"),
+          datos: document.getElementById("paso-datos"),
+          pase: document.getElementById("paso-pase")
+        };
+        function mostrarPaso(clave, tituloId) {
+          Object.keys(pasos).forEach(function (k) {
+            pasos[k].classList.toggle("activo", k === clave);
+          });
+          window.scrollTo(0, 0);
+          if (tituloId) {
+            var t = document.getElementById(tituloId);
+            if (t) t.focus({ preventScroll: true });
+          }
+        }
+
+        /* ---------- Mapa de habitaciones ---------- */
+        var mapaEl = document.getElementById("mapa");
+        var infoEl = document.getElementById("seleccion-info");
+        var btnContinuar = document.getElementById("btn-mapa-continuar");
+
+        function pintarMapa() {
+          mapaEl.innerHTML = "";
+          habitaciones.forEach(function (h) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "hab" + (seleccion === h.numero ? " elegida" : "");
+            b.disabled = h.ocupada;
+            b.setAttribute("aria-pressed", seleccion === h.numero ? "true" : "false");
+            b.setAttribute("aria-label",
+              "Habitación " + h.numero + (h.ocupada ? ", ocupada" : ", libre") +
+              (seleccion === h.numero ? ", seleccionada" : ""));
+            b.innerHTML =
+              '<span class="puerta" aria-hidden="true"></span>' +
+              '<span class="numero">' + h.numero + "</span>" +
+              '<span class="estado">' + (h.ocupada ? "Ocupada" : seleccion === h.numero ? "Elegida" : "Libre") + "</span>";
+            if (!h.ocupada) {
+              b.addEventListener("click", function () {
+                seleccion = h.numero;
+                pintarMapa();
+                infoEl.innerHTML = "Habitación <strong>" + h.numero + "</strong> seleccionada. Toque «Continuar» para registrar sus datos.";
+                btnContinuar.disabled = false;
+              });
+            }
+            mapaEl.appendChild(b);
+          });
+        }
+        pintarMapa();
+
+        /* ---------- Navegación ---------- */
+        var qrEl = document.getElementById("qr");
+        function entrarAlMapa() { mostrarPaso("mapa", "titulo-mapa"); }
+        qrEl.addEventListener("click", entrarAlMapa);
+        qrEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); entrarAlMapa(); }
+        });
+
+        document.getElementById("btn-mapa-volver").addEventListener("click", function () {
+          mostrarPaso("qr", "titulo-qr");
+        });
+        btnContinuar.addEventListener("click", function () {
+          if (!seleccion) return;
+          document.getElementById("resumen-hab-num").textContent = seleccion + " · Piso 5";
+          mostrarPaso("datos", "titulo-datos");
+        });
+        document.getElementById("btn-datos-volver").addEventListener("click", function () {
+          mostrarPaso("mapa", "titulo-mapa");
+        });
+
+        /* ---------- Días: control + / − ---------- */
+        var inDias = document.getElementById("in-dias");
+        function ajustarDias(delta) {
+          var v = parseInt(inDias.value, 10);
+          if (isNaN(v)) v = 1;
+          v = Math.min(30, Math.max(1, v + delta));
+          inDias.value = v;
+        }
+        document.getElementById("dias-menos").addEventListener("click", function () { ajustarDias(-1); });
+        document.getElementById("dias-mas").addEventListener("click", function () { ajustarDias(1); });
+
+        /* ---------- Validación y pase ---------- */
+        function marcarError(campoId, input, malo) {
+          document.getElementById(campoId).classList.toggle("con-error", malo);
+          input.setAttribute("aria-invalid", malo ? "true" : "false");
+          return !malo;
+        }
+
+        document.getElementById("form-registro").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var nombre = document.getElementById("in-nombre");
+          var correo = document.getElementById("in-correo");
+          var telefono = document.getElementById("in-telefono");
+
+          var ok = true;
+          ok = marcarError("campo-nombre", nombre, nombre.value.trim().length < 3) && ok;
+          ok = marcarError("campo-correo", correo, !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo.value.trim())) && ok;
+          ok = marcarError("campo-telefono", telefono, telefono.value.replace(/\D/g, "").length < 8) && ok;
+          var dias = parseInt(inDias.value, 10);
+          ok = marcarError("campo-dias", inDias, isNaN(dias) || dias < 1 || dias > 30) && ok;
+          if (!ok || !seleccion) {
+            var primero = document.querySelector(".campo.con-error input");
+            if (primero) primero.focus();
+            return;
+          }
+
+          /* La habitación elegida queda ocupada en el mapa. */
+          habitaciones.forEach(function (h) { if (h.numero === seleccion) h.ocupada = true; });
+
+          contadorFolios++;
+          var folio = "CRP-" + (1040 + contadorFolios);
+          var hoy = new Date();
+          var salida = new Date(hoy.getTime());
+          salida.setDate(salida.getDate() + dias);
+          var fmt = function (d) {
+            return d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+          };
+
+          document.getElementById("p-nombre").textContent = nombre.value.trim();
+          document.getElementById("p-hab").textContent = seleccion;
+          document.getElementById("p-correo").textContent = correo.value.trim();
+          document.getElementById("p-telefono").textContent = telefono.value.trim();
+          document.getElementById("p-dias").textContent = dias + (dias === 1 ? " día" : " días");
+          document.getElementById("p-salida").textContent = fmt(salida);
+          document.getElementById("p-folio").textContent = folio;
+
+          /* Código de barras decorativo del pase, derivado del folio. */
+          var barras = "";
+          var semilla = 7;
+          for (var i = 0; i < folio.length * 3; i++) {
+            semilla = (semilla * 31 + folio.charCodeAt(i % folio.length)) % 997;
+            var ancho = (semilla % 4) + 1;
+            barras += '<i style="width:' + ancho + 'px"></i><i style="width:2px;background:transparent"></i>';
+          }
+          document.getElementById("barcode").innerHTML = barras;
+
+          paseActual = {
+            nombre: nombre.value.trim(),
+            correo: correo.value.trim(),
+            telefono: telefono.value.trim(),
+            habitacion: seleccion,
+            diasTexto: dias + (dias === 1 ? " día" : " días"),
+            salidaTexto: fmt(salida),
+            folio: folio
+          };
+
+          seleccion = null;
+          btnContinuar.disabled = true;
+          infoEl.textContent = "Aún no elige habitación.";
+          pintarMapa();
+          mostrarPaso("pase", "titulo-pase");
+          mostrarNotificacionWallet();
+        });
+
+        /* ---------- Notificación estilo Google Wallet: suena y vibra ---------- */
+        var notifEl = document.getElementById("notif-wallet");
+        var notifTimer = null;
+        var audioCtx = null;
+
+        function sonarWallet() {
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            if (!audioCtx) audioCtx = new AC();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var notas = [
+              { f: 1567.98, t: 0 },
+              { f: 2093.0, t: 0.14 }
+            ];
+            notas.forEach(function (n) {
+              var osc = audioCtx.createOscillator();
+              var gan = audioCtx.createGain();
+              osc.type = "sine";
+              osc.frequency.value = n.f;
+              var ini = audioCtx.currentTime + n.t;
+              gan.gain.setValueAtTime(0.0001, ini);
+              gan.gain.exponentialRampToValueAtTime(0.22, ini + 0.02);
+              gan.gain.exponentialRampToValueAtTime(0.0001, ini + 0.5);
+              osc.connect(gan);
+              gan.connect(audioCtx.destination);
+              osc.start(ini);
+              osc.stop(ini + 0.55);
+            });
+          } catch (e) { /* Sin audio disponible: la notificación igual se muestra. */ }
+        }
+
+        function ocultarNotificacion() {
+          notifEl.classList.remove("visible");
+          if (notifTimer) { clearTimeout(notifTimer); notifTimer = null; }
+        }
+
+        function mostrarNotificacionWallet() {
+          sonarWallet();
+          if (navigator.vibrate) {
+            try { navigator.vibrate([80, 60, 80]); } catch (e) {}
+          }
+          notifEl.classList.add("visible");
+          if (notifTimer) clearTimeout(notifTimer);
+          notifTimer = setTimeout(ocultarNotificacion, 6500);
+        }
+        notifEl.addEventListener("click", ocultarNotificacion);
+
+        /* ---------- Botón Guardar en Google Wallet: datos del pase en JSON ---------- */
+        var btnWallet = document.getElementById("btn-wallet");
+        var walletPanel = document.getElementById("wallet-panel");
+        btnWallet.addEventListener("click", function () {
+          if (!paseActual) return;
+          var objeto = {
+            genericObject: {
+              id: "pendiente — se asigna al guardar",
+              classId: "pendiente — ID de emisor por configurar",
+              cardTitle: {
+                defaultValue: { language: "es", value: "Camino Real Polanco" }
+              },
+              subheader: {
+                defaultValue: { language: "es", value: "Pase de huésped" }
+              },
+              header: {
+                defaultValue: { language: "es", value: paseActual.nombre }
+              },
+              textModulesData: [
+                { id: "habitacion", header: "Habitación", body: paseActual.habitacion + " · Piso 5" },
+                { id: "correo", header: "Correo", body: paseActual.correo },
+                { id: "telefono", header: "Teléfono", body: paseActual.telefono },
+                { id: "dias", header: "Días de hospedaje", body: paseActual.diasTexto },
+                { id: "salida", header: "Salida", body: paseActual.salidaTexto }
+              ],
+              barcode: {
+                type: "QR_CODE",
+                value: paseActual.folio,
+                alternateText: paseActual.folio
+              },
+              hexBackgroundColor: "#101418"
+            }
+          };
+          document.getElementById("wallet-json").textContent = JSON.stringify(objeto, null, 2);
+          walletPanel.hidden = false;
+          btnWallet.setAttribute("aria-expanded", "true");
+          var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          walletPanel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+        });
+
+        document.getElementById("btn-terminar").addEventListener("click", function () {
+          document.getElementById("form-registro").reset();
+          inDias.value = 2;
+          paseActual = null;
+          walletPanel.hidden = true;
+          btnWallet.setAttribute("aria-expanded", "false");
+          ocultarNotificacion();
+          mostrarPaso("qr", "titulo-qr");
+        });
+      })();
+    </script>
+  </body>
+</html>
