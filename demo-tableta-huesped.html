@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Camino Real Polanco — Habitaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  :root{
+    --carbon:#101418; --carbon2:#171c22; --carbon3:#1f262e;
+    --marfil:#f5f1e8; --marfil-dim:#cfc8b8;
+    --dorado:#c9a227; --dorado-suave:#e3c766;
+    --linea:rgba(201,162,39,.35); --error:#e08a7a; --ok:#9fd08a;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--carbon);color:var(--marfil);
+    font-family:"Jost",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button,input{min-height:2.75rem;font:inherit}
+  .hidden{display:none !important}
+  .app{max-width:1240px;margin:0 auto;padding:clamp(14px,2.5vw,30px);
+    padding-bottom:max(28px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+
+  /* ---------- Marca ---------- */
+  .marca{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    padding-bottom:14px;border-bottom:1px solid var(--linea)}
+  .marca h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(1.3rem,3.2vw,1.8rem);
+    font-weight:600;letter-spacing:.04em;margin:0}
+  .marca h1 span{color:var(--dorado)}
+  .marca .sub{margin:2px 0 0;font-size:.76rem;letter-spacing:.28em;text-transform:uppercase;color:var(--marfil-dim)}
+  .marca-der{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:var(--marfil-dim);
+    border:1px solid rgba(245,241,232,.25);border-radius:999px;padding:7px 14px}
+  .chip .punto{width:9px;height:9px;border-radius:50%;background:#8b939c;flex:none}
+  .chip.ok{color:var(--ok);border-color:rgba(159,208,138,.45)} .chip.ok .punto{background:var(--ok)}
+  .chip.bad{color:var(--error);border-color:rgba(224,138,122,.5)} .chip.bad .punto{background:var(--error)}
+
+  /* ---------- Botones / campos ---------- */
+  .btn{appearance:none;font-size:1rem;font-weight:500;letter-spacing:.06em;border-radius:4px;
+    padding:12px 24px;cursor:pointer;border:1px solid var(--dorado);
+    transition:background .15s ease,border-color .15s ease,opacity .15s ease;text-decoration:none;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn-primario{background:var(--dorado);color:var(--carbon)}
+  .btn-primario:hover:not(:disabled),.btn-primario:focus-visible:not(:disabled){background:var(--dorado-suave);outline:none}
+  .btn-primario:disabled{opacity:.45;cursor:wait}
+  .btn-secundario{background:transparent;color:var(--marfil);border-color:rgba(245,241,232,.4)}
+  .btn-secundario:hover:not(:disabled),.btn-secundario:focus-visible:not(:disabled){border-color:var(--marfil);outline:none}
+  .btn-secundario:disabled{opacity:.45;cursor:wait}
+  .btn-liberar{width:100%;border-color:rgba(224,138,122,.65);color:#f2c4b8}
+  .btn-liberar:hover:not(:disabled),.btn-liberar:focus-visible:not(:disabled){border-color:var(--error);background:rgba(224,138,122,.12);outline:none}
+  .btn-chico{padding:8px 16px;font-size:.92rem;min-height:2.5rem}
+  .campo label{display:block;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--marfil-dim);margin-bottom:8px}
+  .campo input{width:100%;font-size:1.08rem;color:var(--marfil);background:var(--carbon2);
+    border:1px solid rgba(245,241,232,.25);border-radius:4px;padding:12px 14px}
+  .campo input:focus{border-color:var(--dorado);outline:2px solid rgba(201,162,39,.35);outline-offset:1px}
+  .ayuda{margin:6px 0 0;font-size:.86rem;color:var(--marfil-dim);font-weight:300}
+  .mensaje{border-radius:6px;padding:13px 16px;font-size:.98rem;margin:0 0 16px}
+  .mensaje.error{background:rgba(224,138,122,.12);border:1px solid rgba(224,138,122,.55);color:#f2c4b8}
+  .mensaje.ok{background:rgba(159,208,138,.1);border:1px solid rgba(159,208,138,.5);color:#cfe8c2}
+
+  /* ---------- Panel ---------- */
+  .panel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
+  @media (max-width:900px){.panel{grid-template-columns:1fr}}
+  .card{background:var(--carbon2);border:1px solid rgba(245,241,232,.14);border-radius:10px;
+    padding:clamp(18px,2.6vw,28px)}
+  .card h2{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:1.35rem;margin:0 0 6px}
+  .card .hint{margin:0 0 18px;color:var(--marfil-dim);font-weight:300}
+
+  /* Buscador + campo libre */
+  .busca-fila{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+  @media (max-width:560px){.busca-fila{grid-template-columns:1fr}}
+  .libre-fila{display:flex;gap:10px}
+  .libre-fila input{flex:1;min-width:0;text-transform:uppercase}
+  .libre-fila .btn{flex:none}
+
+  /* Pisos */
+  .pisos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .piso{appearance:none;background:transparent;color:var(--marfil-dim);cursor:pointer;
+    border:1px solid rgba(245,241,232,.28);border-radius:999px;padding:8px 16px;
+    font-size:.95rem;min-height:2.5rem;transition:border-color .15s ease,color .15s ease,background .15s ease}
+  .piso:hover,.piso:focus-visible{border-color:var(--dorado);color:var(--marfil);outline:none}
+  .piso.activo{background:var(--dorado);border-color:var(--dorado);color:var(--carbon);font-weight:600}
+
+  /* Mapa tipo cine */
+  .pantalla{margin:4px auto 20px;max-width:520px;text-align:center;
+    font-size:.74rem;letter-spacing:.34em;text-transform:uppercase;color:var(--carbon);
+    background:linear-gradient(180deg,var(--marfil),#d8d0ba);
+    border-radius:50% 50% 6px 6px/100% 100% 6px 6px;padding:16px 12px 10px;
+    box-shadow:0 14px 34px rgba(245,241,232,.14)}
+  .leyenda{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:14px;font-size:.88rem;color:var(--marfil-dim)}
+  .leyenda .item{display:inline-flex;align-items:center;gap:8px}
+  .swatch{width:18px;height:15px;border-radius:8px 8px 3px 3px;flex:none}
+  .swatch.libre{background:var(--carbon3);border:1px solid var(--dorado)}
+  .swatch.ocupada{background:rgba(224,138,122,.22);border:1px solid var(--error)}
+  .swatch.elegida{background:var(--dorado);border:1px solid var(--dorado)}
+  .mapa{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  @media (max-width:480px){.mapa{grid-template-columns:repeat(4,1fr);gap:8px}}
+  .hab{appearance:none;background:var(--carbon3);border:1px solid var(--linea);color:var(--marfil);
+    border-radius:16px 16px 5px 5px;padding:13px 4px 10px;cursor:pointer;position:relative;
+    display:flex;flex-direction:column;align-items:center;gap:3px;min-height:4.4rem;
+    transition:border-color .15s ease,background .15s ease,transform .15s ease,opacity .15s ease}
+  .hab .numero{font-size:1.12rem;font-weight:600;letter-spacing:.05em;line-height:1}
+  .hab .estado{font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ok)}
+  .hab:hover:not(:disabled),.hab:focus-visible:not(:disabled){border-color:var(--dorado);transform:translateY(-2px);outline:none}
+  .hab:disabled{cursor:wait;opacity:.6}
+  .hab.ocupada{background:rgba(224,138,122,.16);border-color:rgba(224,138,122,.65)}
+  .hab.ocupada .estado{color:#f2c4b8}
+  .hab.ocupada:hover:not(:disabled),.hab.ocupada:focus-visible:not(:disabled){border-color:var(--error)}
+  .hab.resaltada{border-color:var(--marfil);box-shadow:0 0 0 2px rgba(245,241,232,.55)}
+  .hab.elegida{box-shadow:0 0 0 2px var(--dorado)}
+  .hab.atenuada{opacity:.28}
+  .seleccion-info{min-height:1.5em;margin:16px 0 0;color:var(--marfil-dim);font-weight:300}
+  .seleccion-info strong{color:var(--dorado-suave);font-weight:600}
+
+  /* Resumen / acción sobre la habitación */
+  .resumen-hab{border:1px solid var(--linea);border-radius:6px;padding:14px 18px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--carbon3);margin-bottom:18px}
+  .resumen-hab .et{font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;color:var(--marfil-dim)}
+  .resumen-hab .estado-txt{display:block;margin-top:4px;font-size:.9rem;color:var(--marfil-dim);font-weight:300}
+  .resumen-hab .val{font-family:"Playfair Display",Georgia,serif;font-size:1.55rem;color:var(--dorado-suave);text-align:right}
+  .nota-privada{margin:16px 0 0;color:var(--marfil-dim);font-weight:300;font-size:.92rem}
+
+  /* Resultado: QR grande */
+  .resultado{text-align:center}
+  .resultado .ok-et{font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ok);margin:0 0 6px}
+  .resultado h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:1.6rem;margin:0 0 4px;overflow-wrap:anywhere}
+  .resultado .hab-txt{margin:0 0 18px;color:var(--marfil-dim)}
+  .qr-marco{display:inline-block;background:#fff;padding:16px;border-radius:8px;border:1px solid var(--dorado);
+    box-shadow:0 0 0 6px rgba(201,162,39,.12),0 24px 60px rgba(0,0,0,.5)}
+  .qr-marco canvas{display:block;width:min(72vw,340px);height:auto}
+  .qr-pista{margin:14px auto 0;max-width:42ch;color:var(--marfil-dim);font-weight:300}
+  .qr-pista strong{color:var(--marfil);font-weight:500}
+  .link-txt{margin:16px 0 0;font-size:.88rem;color:var(--dorado-suave);overflow-wrap:anywhere;word-break:break-all}
+  .codigo-txt{margin:6px 0 0;font-size:.85rem;color:var(--marfil-dim);letter-spacing:.08em}
+  .resultado-acciones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+  .resultado-acciones .btn{flex:1 1 150px}
+
+  /* Lista de ocupadas */
+  .ocupadas{margin-top:22px}
+  .ocupadas-vacia{color:var(--marfil-dim);font-weight:300;margin:0}
+  .hab-fila{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    border:1px solid rgba(245,241,232,.14);border-radius:8px;padding:14px 16px;margin-top:12px;background:var(--carbon3)}
+  .hab-fila .hab-badge{flex:none;width:64px;height:56px;border:1px solid rgba(224,138,122,.65);
+    background:rgba(224,138,122,.16);border-radius:14px 14px 5px 5px;
+    display:flex;align-items:center;justify-content:center;font-weight:600;font-size:1.05rem;color:#f2c4b8;
+    overflow-wrap:anywhere;text-align:center;padding:2px}
+  .hab-fila .datos{flex:1;min-width:140px}
+  .hab-fila .titulo{font-weight:600;font-size:1.05rem;overflow-wrap:anywhere}
+  .hab-fila .meta{color:var(--marfil-dim);font-size:.9rem;font-weight:300}
+  .hab-fila .acciones{display:flex;gap:8px;flex-wrap:wrap}
+  footer{margin-top:28px;padding-top:14px;border-top:1px solid rgba(245,241,232,.12);
+    font-size:.82rem;color:#8b939c;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="marca">
+    <div>
+      <h1>Camino Real <span>Polanco</span></h1>
+      <p class="sub">Habitaciones · Wallet del huésped</p>
+    </div>
+    <div class="marca-der">
+      <span class="chip" id="chip-servidor"><span class="punto"></span><span id="chip-servidor-txt">Consultando habitaciones…</span></span>
+    </div>
+  </header>
+
+  <div class="panel">
+    <!-- Mapa de habitaciones tipo cine -->
+    <section class="card" aria-labelledby="titulo-mapa">
+      <h2 id="titulo-mapa">Habitaciones</h2>
+      <p class="hint">Toque una habitación libre, como los asientos del cine: queda ocupada al instante en todos los teléfonos y aparece su código QR. Toque una ocupada para liberarla.</p>
+      <p class="mensaje hidden" id="mensaje-mapa" role="alert"></p>
+
+      <div class="busca-fila">
+        <div class="campo">
+          <label for="in-buscar">Buscar habitación</label>
+          <input id="in-buscar" type="text" autocomplete="off" inputmode="search" placeholder="Ej. 512" />
+          <p class="ayuda">Al escribirla, el mapa salta a su piso.</p>
+        </div>
+        <div class="campo">
+          <label for="in-libre">Otra habitación</label>
+          <div class="libre-fila">
+            <input id="in-libre" type="text" autocomplete="off" maxlength="12" placeholder="Ej. A5" />
+            <button type="button" class="btn btn-secundario" id="btn-libre">Ocupar esta</button>
+          </div>
+          <p class="ayuda">Para habitaciones fuera del mapa, como A5. Al ocuparla sale su QR.</p>
+        </div>
+      </div>
+
+      <div class="pisos" id="pisos" role="group" aria-label="Piso del hotel"></div>
+      <div class="pantalla" aria-hidden="true">Mostrador · Recepción</div>
+      <div class="leyenda" aria-hidden="true">
+        <span class="item"><span class="swatch libre"></span> Libre</span>
+        <span class="item"><span class="swatch ocupada"></span> Ocupada</span>
+        <span class="item"><span class="swatch elegida"></span> Su selección</span>
+      </div>
+      <div class="mapa" id="mapa" role="group" aria-label="Mapa de habitaciones del piso"></div>
+      <p class="seleccion-info" id="seleccion-info" aria-live="polite">Consultando habitaciones en el servidor…</p>
+    </section>
+
+    <!-- Estado y QR -->
+    <div>
+      <section class="card" aria-labelledby="titulo-wallet">
+        <h2 id="titulo-wallet">Wallet del huésped</h2>
+        <p class="hint">Al ocupar una habitación, el huésped escanea el código QR y se le abre su wallet con su credencial, los servicios y los eventos.</p>
+        <p class="mensaje hidden" id="mensaje-panel" role="alert"></p>
+        <div class="resumen-hab">
+          <span>
+            <span class="et">Habitación</span>
+            <span class="estado-txt" id="resumen-estado">Toque una libre en el mapa</span>
+          </span>
+          <span class="val" id="resumen-hab">—</span>
+        </div>
+        <button type="button" class="btn btn-liberar hidden" id="btn-liberar">Liberar habitación</button>
+        <p class="nota-privada">Aquí solo se ve si la habitación está libre u ocupada. Ningún dato del huésped aparece en esta pantalla.</p>
+      </section>
+
+      <section class="card resultado hidden" id="resultado" aria-labelledby="res-titulo" style="margin-top:22px">
+        <p class="ok-et">Habitación ocupada · Wallet lista</p>
+        <h3 id="res-titulo">Habitación —</h3>
+        <p class="hab-txt">Camino Real Polanco</p>
+        <div class="qr-marco"><canvas id="res-qr" width="720" height="720" role="img" aria-label="Código QR de la wallet del huésped"></canvas></div>
+        <p class="qr-pista">Que el huésped <strong>escanee este código con su teléfono</strong>: se le abre su wallet con su credencial, los servicios y los eventos, lista para guardarla.</p>
+        <p class="link-txt" id="res-link"></p>
+        <p class="codigo-txt" id="res-codigo"></p>
+        <div class="resultado-acciones">
+          <button type="button" class="btn btn-primario" id="btn-copiar">Copiar link</button>
+          <a class="btn btn-secundario" id="btn-whatsapp" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+          <a class="btn btn-secundario" id="btn-abrir" href="#" target="_blank" rel="noopener">Abrir su wallet</a>
+          <button type="button" class="btn btn-secundario" id="btn-cerrar-qr">Cerrar código</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Habitaciones ocupadas, en vivo desde el servidor -->
+  <section class="card ocupadas" aria-labelledby="titulo-ocupadas">
+    <h2 id="titulo-ocupadas">Habitaciones ocupadas</h2>
+    <p class="hint">La misma lista en todos los teléfonos: se actualiza sola cada pocos segundos.</p>
+    <p class="ocupadas-vacia" id="ocupadas-vacia">Consultando el servidor…</p>
+    <div id="lista-ocupadas"></div>
+  </section>
+
+  <footer>
+    <span>Camino Real Polanco · Tableta de huéspedes</span>
+    <span>La wallet del huésped vive en su propio link</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var API = "https://rol-choferes.vercel.app/api/";
+  var WALLET_BASE = "https://esteban1092.github.io/demo-wallet-turistica/?pase=";
+  var PISOS = 10, POR_PISO = 20;
+
+  var pisoActual = 5;
+  var ocupadas = {};        /* habitación -> true, según el servidor */
+  var estadoCargado = false;
+  var firmaOcupadas = null; /* para no repintar si nada cambió */
+  var seleccion = "";       /* habitación en foco, ej. "512" o "A5" */
+  var resaltada = "";       /* habitación encontrada con el buscador */
+  var procesando = {};      /* habitación -> true mientras el servidor responde */
+  var codigos = {};         /* habitación -> código de su wallet, solo de esta sesión */
+  var paseActual = null;    /* { habitacion, codigo } del QR en pantalla */
+  var consultando = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- Servidor ---------- */
+  function llamar(accion, params){
+    return fetch(API + accion, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(params || {})
+    }).then(function(res){
+      return res.json().catch(function(){ return null; }).then(function(datos){
+        if (!datos) throw new Error("respuesta");
+        return datos;
+      });
+    });
+  }
+  function estadoDe(datos){
+    if (datos && datos.estado) return String(datos.estado);
+    if (datos && datos.detalle) return String(datos.detalle);
+    if (datos && datos.mensaje) return String(datos.mensaje);
+    return "ERROR DEL SERVIDOR";
+  }
+  function marcarServidor(ok, texto){
+    var chip = $("chip-servidor");
+    chip.className = "chip " + (ok ? "ok" : "bad");
+    $("chip-servidor-txt").textContent = texto;
+  }
+  function mostrarMensaje(el, texto, esOk){
+    el.textContent = texto;
+    el.className = "mensaje " + (esOk ? "ok" : "error");
+  }
+  function ocultarMensaje(el){ el.className = "mensaje hidden"; el.textContent = ""; }
+
+  /* Lee las ocupadas de la respuesta del servidor, venga como venga:
+     lista de habitaciones, lista con estado libre/ocupada, o mapa. */
+  function extraerOcupadas(datos){
+    var resultado = {};
+    var fuentes = [];
+    if (Array.isArray(datos)) fuentes.push({ lista: datos, soloOcupadas: false });
+    if (datos && typeof datos === "object"){
+      if (Array.isArray(datos.ocupadas)) fuentes.push({ lista: datos.ocupadas, soloOcupadas: true });
+      if (Array.isArray(datos.habitaciones_ocupadas)) fuentes.push({ lista: datos.habitaciones_ocupadas, soloOcupadas: true });
+      if (Array.isArray(datos.habitaciones)) fuentes.push({ lista: datos.habitaciones, soloOcupadas: false });
+      if (Array.isArray(datos.estado)) fuentes.push({ lista: datos.estado, soloOcupadas: false });
+      if (Array.isArray(datos.lista)) fuentes.push({ lista: datos.lista, soloOcupadas: false });
+      if (Array.isArray(datos.rooms)) fuentes.push({ lista: datos.rooms, soloOcupadas: false });
+      if (Array.isArray(datos.data)) fuentes.push({ lista: datos.data, soloOcupadas: false });
+      if (Array.isArray(datos.resultado)) fuentes.push({ lista: datos.resultado, soloOcupadas: false });
+      if (typeof datos.ocupadas === "string" && datos.ocupadas.trim()){
+        datos.ocupadas.split(/[,\s]+/).forEach(function(hab){
+          if (hab) resultado[hab.toUpperCase()] = true;
+        });
+        return resultado;
+      }
+      if (datos.ocupadas && typeof datos.ocupadas === "object" && !Array.isArray(datos.ocupadas)){
+        Object.keys(datos.ocupadas).forEach(function(hab){
+          if (datos.ocupadas[hab]) resultado[hab.toUpperCase()] = true;
+        });
+        return resultado;
+      }
+    }
+    if (!fuentes.length) return null;
+    fuentes.forEach(function(fuente){
+      fuente.lista.forEach(function(item){
+        if (item === null || item === undefined) return;
+        if (typeof item === "string" || typeof item === "number"){
+          resultado[String(item).toUpperCase()] = true;
+          return;
+        }
+        var hab = item.habitacion || item.numero || item.room || item.id;
+        if (hab === undefined || hab === null || hab === "") return;
+        var ocupada;
+        if (typeof item.ocupada === "boolean") ocupada = item.ocupada;
+        else if (typeof item.ocupado === "boolean") ocupada = item.ocupado;
+        else if (typeof item.libre === "boolean") ocupada = !item.libre;
+        else if (item.estado) ocupada = /ocupad/i.test(String(item.estado));
+        else ocupada = fuente.soloOcupadas;
+        if (ocupada) resultado[String(hab).toUpperCase()] = true;
+      });
+    });
+    return resultado;
+  }
+
+  function aplicarOcupadas(nuevas){
+    ocupadas = nuevas;
+    estadoCargado = true;
+    var firma = Object.keys(ocupadas).sort().join(",");
+    if (firma === firmaOcupadas) return;
+    firmaOcupadas = firma;
+    pintarMapa();
+    pintarOcupadas();
+    pintarResumen();
+  }
+
+  /* Consulta el estado real y lo refresca cada 3 segundos para que
+     todos los teléfonos vean lo mismo al instante. */
+  function refrescarEstado(){
+    if (consultando) return;
+    consultando = true;
+    llamar("habitaciones_estado", {}).then(function(datos){
+      consultando = false;
+      var nuevas = (datos && datos.ok !== false) ? extraerOcupadas(datos) : null;
+      if (!nuevas){
+        marcarServidor(false, "Sin sincronizar con el servidor");
+        if (!estadoCargado){
+          mostrarMensaje($("mensaje-mapa"),
+            "Todavía no se pudo consultar el estado de las habitaciones en el servidor. Se sigue intentando cada pocos segundos.", false);
+          $("ocupadas-vacia").textContent = "Todavía no se pudo consultar el servidor.";
+        }
+        return;
+      }
+      marcarServidor(true, "Servidor en línea · sincronizado");
+      ocultarMensaje($("mensaje-mapa"));
+      aplicarOcupadas(nuevas);
+    }).catch(function(){
+      consultando = false;
+      marcarServidor(false, "Sin conexión con el servidor");
+      if (!estadoCargado){
+        mostrarMensaje($("mensaje-mapa"),
+          "Sin conexión con el servidor: no se puede saber qué habitaciones están ocupadas. Se sigue intentando cada pocos segundos.", false);
+        $("ocupadas-vacia").textContent = "Sin conexión con el servidor.";
+      }
+    });
+  }
+
+  /* ---------- Mapa de habitaciones ---------- */
+  function habitacionesDelPiso(piso){
+    var lista = [];
+    for (var i = 1; i <= POR_PISO; i++) lista.push(String(piso * 100 + i));
+    return lista;
+  }
+  function pisoDeHabitacion(hab){
+    if (!/^\d+$/.test(hab)) return 0;
+    var piso = Math.floor(parseInt(hab, 10) / 100);
+    var resto = parseInt(hab, 10) % 100;
+    return (piso >= 1 && piso <= PISOS && resto >= 1 && resto <= POR_PISO) ? piso : 0;
+  }
+  function estaOcupada(hab){ return !!ocupadas[hab]; }
+
+  function pintarPisos(){
+    var caja = $("pisos");
+    caja.innerHTML = "";
+    for (var p = 1; p <= PISOS; p++){
+      (function(piso){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "piso" + (piso === pisoActual ? " activo" : "");
+        b.textContent = "Piso " + piso;
+        b.setAttribute("aria-pressed", piso === pisoActual ? "true" : "false");
+        b.addEventListener("click", function(){
+          pisoActual = piso;
+          pintarPisos(); pintarMapa();
+        });
+        caja.appendChild(b);
+      })(p);
+    }
+  }
+
+  function pintarMapa(){
+    var mapa = $("mapa");
+    var busca = $("in-buscar").value.trim().toUpperCase();
+    mapa.innerHTML = "";
+    mapa.setAttribute("aria-label", "Mapa de habitaciones del piso " + pisoActual);
+    habitacionesDelPiso(pisoActual).forEach(function(hab){
+      var ocupada = estaOcupada(hab);
+      var elegida = seleccion === hab;
+      var enProceso = !!procesando[hab];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.disabled = enProceso;
+      b.className = "hab" + (ocupada ? " ocupada" : "")
+        + (elegida ? " elegida" : "")
+        + (resaltada === hab && !elegida ? " resaltada" : "")
+        + (busca && hab.indexOf(busca) === -1 ? " atenuada" : "");
+      b.setAttribute("aria-pressed", elegida ? "true" : "false");
+      b.setAttribute("aria-label", "Habitación " + hab + ", piso " + pisoActual + ", "
+        + (!estadoCargado ? "consultando su estado" : ocupada ? "ocupada, toque para liberarla" : "libre, toque para ocuparla"));
+      var num = document.createElement("span"); num.className = "numero"; num.textContent = hab;
+      var est = document.createElement("span"); est.className = "estado";
+      est.textContent = enProceso ? "Un momento…" : (!estadoCargado ? "···" : ocupada ? "Ocupada" : "Libre");
+      b.appendChild(num); b.appendChild(est);
+      b.addEventListener("click", function(){ tocarHabitacion(hab); });
+      mapa.appendChild(b);
+    });
+    pintarInfo();
+  }
+
+  function pintarInfo(){
+    var info = $("seleccion-info");
+    info.innerHTML = "";
+    if (!estadoCargado){
+      info.textContent = "Consultando habitaciones en el servidor…";
+      return;
+    }
+    if (!seleccion){
+      info.textContent = "Toque una habitación libre para ocuparla y mostrar su código QR.";
+      return;
+    }
+    info.appendChild(document.createTextNode("Habitación "));
+    var fuerte = document.createElement("strong"); fuerte.textContent = seleccion;
+    info.appendChild(fuerte);
+    info.appendChild(document.createTextNode(estaOcupada(seleccion)
+      ? " está ocupada. Puede liberarla con el botón de la derecha o desde la lista de ocupadas."
+      : " está libre. Tóquela para ocuparla."));
+  }
+
+  function pintarResumen(){
+    $("resumen-hab").textContent = seleccion || "—";
+    var btn = $("btn-liberar");
+    if (seleccion && estaOcupada(seleccion)){
+      $("resumen-estado").textContent = "Ocupada";
+      btn.textContent = procesando[seleccion] ? "Liberando…" : "Liberar habitación " + seleccion;
+      btn.disabled = !!procesando[seleccion];
+      btn.classList.remove("hidden");
+    } else if (seleccion){
+      $("resumen-estado").textContent = estadoCargado ? "Libre" : "Consultando su estado…";
+      btn.classList.add("hidden");
+    } else {
+      $("resumen-estado").textContent = "Toque una libre en el mapa";
+      btn.classList.add("hidden");
+    }
+    pintarInfo();
+  }
+
+  function seleccionar(hab){
+    seleccion = hab;
+    resaltada = "";
+    var piso = pisoDeHabitacion(hab);
+    if (piso) pisoActual = piso;
+    pintarPisos(); pintarMapa(); pintarResumen();
+  }
+
+  /* ---------- Ocupar / liberar en el servidor ---------- */
+  function tocarHabitacion(hab){
+    if (procesando[hab]) return;
+    if (estaOcupada(hab)){
+      seleccionar(hab);
+      ocultarMensaje($("mensaje-panel"));
+      return;
+    }
+    ocupar(hab);
+  }
+
+  function extraerCodigo(datos){
+    var fuente = (datos.pase && typeof datos.pase === "object") ? datos.pase
+      : (datos.huesped && typeof datos.huesped === "object") ? datos.huesped : datos;
+    var llaves = ["codigo", "code", "token", "qr", "id", "pase_id"];
+    for (var i = 0; i < llaves.length; i++){
+      var v = fuente[llaves[i]];
+      if (v !== undefined && v !== null && v !== "") return String(v);
+    }
+    var links = [fuente.link, fuente.url, fuente.wallet_url, datos.link, datos.url];
+    for (var j = 0; j < links.length; j++){
+      if (links[j] && String(links[j]).indexOf("demo-wallet-turistica") !== -1){
+        var m = String(links[j]).match(/[?&]pase=([^&#]+)/);
+        if (m) return decodeURIComponent(m[1]);
+      }
+    }
+    return "";
+  }
+
+  function ocupar(hab){
+    procesando[hab] = true;
+    seleccionar(hab);
+    ocultarMensaje($("mensaje-panel"));
+    llamar("habitacion_ocupar", { p_habitacion: hab }).then(function(datos){
+      delete procesando[hab];
+      marcarServidor(true, "Servidor en línea · sincronizado");
+      if (!datos.ok){
+        if (/OCUPADA/i.test(estadoDe(datos))){
+          ocupadas[hab] = true;
+          firmaOcupadas = null;
+          seleccionar(hab);
+          pintarOcupadas();
+          mostrarMensaje($("mensaje-panel"),
+            "La habitación " + hab + " ya está ocupada. Ya se marcó ocupada también en esta pantalla.", false);
+        } else {
+          pintarMapa(); pintarResumen();
+          mostrarMensaje($("mensaje-panel"),
+            "El servidor respondió: " + estadoDe(datos) + ". La habitación " + hab + " no se ocupó.", false);
+        }
+        refrescarEstado();
+        return;
+      }
+      ocupadas[hab] = true;
+      firmaOcupadas = null;
+      var codigo = extraerCodigo(datos);
+      seleccionar(hab);
+      pintarOcupadas();
+      if (codigo){
+        codigos[hab] = codigo;
+        mostrarResultado({ habitacion: hab, codigo: codigo });
+        mostrarMensaje($("mensaje-panel"),
+          "Habitación " + hab + " ocupada. Que el huésped escanee el código QR o mándeselo por WhatsApp.", true);
+      } else {
+        mostrarMensaje($("mensaje-panel"),
+          "La habitación " + hab + " quedó ocupada, pero el servidor no devolvió el código de la wallet. Respuesta: " + estadoDe(datos), false);
+      }
+      refrescarEstado();
+    }).catch(function(){
+      delete procesando[hab];
+      marcarServidor(false, "Sin conexión con el servidor");
+      pintarMapa(); pintarResumen();
+      mostrarMensaje($("mensaje-panel"),
+        "No se pudo conectar con el servidor, así que no se sabe si la habitación " + hab + " quedó ocupada. Verifique el internet y espere a que la pantalla se sincronice antes de tocarla otra vez.", false);
+      refrescarEstado();
+    });
+  }
+
+  function liberar(hab){
+    if (procesando[hab]) return;
+    procesando[hab] = true;
+    seleccionar(hab);
+    pintarOcupadas();
+    ocultarMensaje($("mensaje-panel"));
+    llamar("habitacion_liberar", { p_habitacion: hab }).then(function(datos){
+      delete procesando[hab];
+      marcarServidor(true, "Servidor en línea · sincronizado");
+      if (!datos.ok){
+        pintarMapa(); pintarResumen(); pintarOcupadas();
+        mostrarMensaje($("mensaje-panel"),
+          "El servidor respondió: " + estadoDe(datos) + ". La habitación " + hab + " sigue ocupada.", false);
+        refrescarEstado();
+        return;
+      }
+      delete ocupadas[hab];
+      delete codigos[hab];
+      firmaOcupadas = null;
+      if (paseActual && paseActual.habitacion === hab){
+        paseActual = null;
+        $("resultado").classList.add("hidden");
+      }
+      seleccionar(hab);
+      pintarOcupadas();
+      mostrarMensaje($("mensaje-panel"),
+        "Habitación " + hab + " liberada. Ya aparece libre en todos los teléfonos.", true);
+      refrescarEstado();
+    }).catch(function(){
+      delete procesando[hab];
+      marcarServidor(false, "Sin conexión con el servidor");
+      pintarMapa(); pintarResumen(); pintarOcupadas();
+      mostrarMensaje($("mensaje-panel"),
+        "No se pudo conectar con el servidor, así que no se sabe si la habitación " + hab + " se liberó. Verifique el internet y espere a que la pantalla se sincronice.", false);
+      refrescarEstado();
+    });
+  }
+  $("btn-liberar").addEventListener("click", function(){
+    if (seleccion && estaOcupada(seleccion)) liberar(seleccion);
+  });
+
+  /* Buscador: salta al piso de la habitación escrita */
+  $("in-buscar").addEventListener("input", function(){
+    var q = this.value.trim().toUpperCase();
+    var piso = pisoDeHabitacion(q);
+    if (piso){
+      pisoActual = piso;
+      resaltada = q;
+      pintarPisos();
+    } else {
+      resaltada = "";
+    }
+    pintarMapa();
+  });
+  $("in-buscar").addEventListener("keydown", function(e){
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    var q = this.value.trim().toUpperCase();
+    if (q) tocarHabitacion(q);
+  });
+
+  /* Campo libre: cualquier habitación, ej. A5 */
+  function usarLibre(){
+    var hab = $("in-libre").value.trim().toUpperCase().replace(/\s+/g, "");
+    if (!hab){
+      mostrarMensaje($("mensaje-panel"), "Escriba la habitación en el campo libre, por ejemplo A5.", false);
+      $("in-libre").focus();
+      return;
+    }
+    if (!/^[A-Z0-9][A-Z0-9-]{0,11}$/.test(hab)){
+      mostrarMensaje($("mensaje-panel"), "La habitación solo puede llevar letras, números y guiones, por ejemplo A5.", false);
+      $("in-libre").focus();
+      return;
+    }
+    $("in-libre").value = hab;
+    tocarHabitacion(hab);
+  }
+  $("btn-libre").addEventListener("click", usarLibre);
+  $("in-libre").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); usarLibre(); }
+  });
+
+  /* ---------- QR funcional de la wallet ---------- */
+  function dibujarQR(canvas, texto){
+    var qr = qrcode(0, "M");
+    qr.addData(texto);
+    qr.make();
+    var n = qr.getModuleCount(), borde = 4, tamano = 720;
+    canvas.width = tamano; canvas.height = tamano;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, tamano, tamano);
+    ctx.fillStyle = "#101418";
+    var celda = tamano / (n + borde * 2);
+    for (var fila = 0; fila < n; fila++){
+      for (var col = 0; col < n; col++){
+        if (qr.isDark(fila, col)){
+          ctx.fillRect(Math.floor((col + borde) * celda), Math.floor((fila + borde) * celda),
+            Math.ceil(celda), Math.ceil(celda));
+        }
+      }
+    }
+  }
+  function linkDe(pase){ return WALLET_BASE + encodeURIComponent(pase.codigo); }
+  function textoWhatsApp(pase){
+    return "Hola, esta es su wallet de huésped de Camino Real Polanco, habitación "
+      + pase.habitacion + ". Ábrala aquí y guárdela en su teléfono: " + linkDe(pase);
+  }
+
+  function mostrarResultado(pase){
+    paseActual = pase;
+    $("res-titulo").textContent = "Habitación " + pase.habitacion;
+    $("res-link").textContent = linkDe(pase);
+    $("res-codigo").textContent = "Código del pase: " + pase.codigo;
+    dibujarQR($("res-qr"), linkDe(pase));
+    $("btn-whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(textoWhatsApp(pase));
+    $("btn-abrir").href = linkDe(pase);
+    $("btn-copiar").textContent = "Copiar link";
+    $("resultado").classList.remove("hidden");
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("resultado").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+  }
+
+  function copiarLink(pase, btn){
+    var link = linkDe(pase);
+    function listo(){
+      if (!btn) return;
+      var antes = btn.textContent;
+      btn.textContent = "Link copiado";
+      setTimeout(function(){ btn.textContent = antes; }, 2200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(listo).catch(function(){ copiarManual(link); listo(); });
+    } else {
+      copiarManual(link); listo();
+    }
+  }
+  function copiarManual(texto){
+    var ta = document.createElement("textarea");
+    ta.value = texto;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  $("btn-copiar").addEventListener("click", function(){
+    if (paseActual) copiarLink(paseActual, this);
+  });
+  $("btn-cerrar-qr").addEventListener("click", function(){
+    paseActual = null;
+    $("resultado").classList.add("hidden");
+    window.scrollTo(0, 0);
+  });
+
+  /* ---------- Lista de ocupadas (sin ningún dato del huésped) ---------- */
+  function ordenarHabitaciones(lista){
+    return lista.sort(function(a, b){
+      var na = parseInt(a, 10), nb = parseInt(b, 10);
+      if (!isNaN(na) && !isNaN(nb) && String(na) === a && String(nb) === b) return na - nb;
+      return a < b ? -1 : a > b ? 1 : 0;
+    });
+  }
+  function pintarOcupadas(){
+    var lista = $("lista-ocupadas");
+    var habs = ordenarHabitaciones(Object.keys(ocupadas));
+    lista.innerHTML = "";
+    var vacia = $("ocupadas-vacia");
+    vacia.classList.toggle("hidden", habs.length > 0);
+    if (!habs.length && estadoCargado){
+      vacia.textContent = "No hay habitaciones ocupadas ahora. Todas están libres.";
+    }
+    habs.forEach(function(hab){
+      var fila = document.createElement("div"); fila.className = "hab-fila";
+      var badge = document.createElement("div"); badge.className = "hab-badge"; badge.textContent = hab;
+      var datos = document.createElement("div"); datos.className = "datos";
+      var titulo = document.createElement("div"); titulo.className = "titulo";
+      titulo.textContent = "Habitación " + hab;
+      var meta = document.createElement("div"); meta.className = "meta"; meta.textContent = "Ocupada";
+      datos.appendChild(titulo); datos.appendChild(meta);
+      var acciones = document.createElement("div"); acciones.className = "acciones";
+      if (codigos[hab]){
+        var btnVer = document.createElement("button");
+        btnVer.type = "button"; btnVer.className = "btn btn-secundario btn-chico"; btnVer.textContent = "Ver QR";
+        btnVer.addEventListener("click", function(){
+          seleccionar(hab);
+          mostrarResultado({ habitacion: hab, codigo: codigos[hab] });
+        });
+        acciones.appendChild(btnVer);
+      }
+      var btnLiberar = document.createElement("button");
+      btnLiberar.type = "button"; btnLiberar.className = "btn btn-secundario btn-chico";
+      btnLiberar.textContent = procesando[hab] ? "Liberando…" : "Liberar";
+      btnLiberar.disabled = !!procesando[hab];
+      btnLiberar.setAttribute("aria-label", "Liberar habitación " + hab);
+      btnLiberar.addEventListener("click", function(){ liberar(hab); });
+      acciones.appendChild(btnLiberar);
+      fila.appendChild(badge); fila.appendChild(datos); fila.appendChild(acciones);
+      lista.appendChild(fila);
+    });
+  }
+
+  /* ---------- Arranque: estado real + refresco cada 3 segundos ---------- */
+  pintarPisos();
+  pintarMapa();
+  pintarResumen();
+  pintarOcupadas();
+  refrescarEstado();
+  setInterval(refrescarEstado, 3000);
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) refrescarEstado();
+  });
+})();
+</script>
+</body>
+</html>
